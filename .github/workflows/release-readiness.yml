@@ -23,6 +23,10 @@ on:
         default: ''
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-readiness-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   package:
     name: Package / ${{ matrix.target }}
@@ -42,16 +46,22 @@ jobs:
             target: x86_64-apple-darwin
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+
       - run: rustup toolchain install 1.99.0 --profile minimal
+
       - run: rustc -vV
+
       - run: cargo test --locked --all-targets -- --test-threads=1
+
       - run: cargo build --locked --release
+
       - name: Archive and verify without invoking a native service manager
         env:
           TARGET: ${{ matrix.target }}
@@ -61,6 +71,7 @@ jobs:
           if [ -n "$VERSION_TAG" ]; then args+=(--tag "$VERSION_TAG"); fi
           python3 scripts/release.py build --target "$TARGET" --output "dist/$TARGET" "${args[@]}"
           python3 scripts/release.py check --target "$TARGET" --input "dist/$TARGET" "${args[@]}"
+
       - name: Verify extracted Linux archive on the native glibc 2.35 baseline
         if: runner.os == 'Linux'
         env:
@@ -71,14 +82,16 @@ jobs:
           python3 scripts/linux_baseline.py --input "dist/$TARGET" --target "$TARGET" \
             --runner-label "$RUNNER_LABEL" --report "$EVIDENCE"
           echo 'Extracted Linux archive: glibc references <= 2.35 and native Ubuntu 22.04 offline smoke passed. Not login or kernel compatibility evidence.' >> "$GITHUB_STEP_SUMMARY"
+
       - name: Preserve separate Linux baseline evidence
         if: always() && runner.os == 'Linux'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@v4
         with:
           name: loboot-linux-baseline-${{ matrix.target }}
           path: ${{ runner.temp }}/loboot-linux-baseline.json
           if-no-files-found: warn
           retention-days: 14
+
       - name: Opt-in lifecycle check on the disposable hosted runner
         env:
           EVIDENCE: ${{ runner.temp }}/loboot-native-evidence.json
@@ -95,15 +108,17 @@ jobs:
             test "$status" -eq 0
             echo 'Native lifecycle and cleanup passed. Logout/login activation remains unverified.' >> "$GITHUB_STEP_SUMMARY"
           fi
+
       - name: Preserve native lifecycle evidence, including failures and skips
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@v4
         with:
           name: loboot-native-evidence-${{ matrix.target }}
           path: ${{ runner.temp }}/loboot-native-evidence.json
           if-no-files-found: warn
           retention-days: 14
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+
+      - uses: actions/upload-artifact@v4
         with:
           name: loboot-dist-${{ matrix.target }}
           path: dist/${{ matrix.target }}/
@@ -115,20 +130,24 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+
+      - uses: actions/download-artifact@v4
         with:
           pattern: loboot-dist-*
           path: artifacts
+
       - run: |
           version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')"
           python3 scripts/release.py collect --artifacts artifacts --out release-artifacts --version "$version"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+
+      - uses: actions/upload-artifact@v4
         with:
           name: loboot-release-bundle
           path: release-artifacts/
