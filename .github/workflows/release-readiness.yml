@@ -85,7 +85,7 @@ jobs:
 
       - name: Preserve separate Linux baseline evidence
         if: always() && runner.os == 'Linux'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: loboot-linux-baseline-${{ matrix.target }}
           path: ${{ runner.temp }}/loboot-linux-baseline.json
@@ -111,14 +111,14 @@ jobs:
 
       - name: Preserve native lifecycle evidence, including failures and skips
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: loboot-native-evidence-${{ matrix.target }}
           path: ${{ runner.temp }}/loboot-native-evidence.json
           if-no-files-found: warn
           retention-days: 14
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: loboot-dist-${{ matrix.target }}
           path: dist/${{ matrix.target }}/
@@ -147,7 +147,7 @@ jobs:
           version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')"
           python3 scripts/release.py collect --artifacts artifacts --out release-artifacts --version "$version"
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: loboot-release-bundle
           path: release-artifacts/

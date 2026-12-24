@@ -107,7 +107,7 @@ jobs:
             --target "$TARGET" --version "$VERSION" --commit "$COMMIT" --run-id "$GITHUB_RUN_ID" \
             --output unsigned-input/provenance.json
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macos-unsigned-input-${{ matrix.target }}
           path: unsigned-input/
@@ -176,14 +176,14 @@ jobs:
 
       - name: Preserve nonsecret evidence, including pending submissions
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macos-signing-evidence-${{ matrix.target }}
           path: signed-candidate/evidence/
           if-no-files-found: warn
           retention-days: 14
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macos-signed-candidate-${{ matrix.target }}
           path: signed-candidate/
@@ -232,7 +232,7 @@ jobs:
             --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER" > verification.json
           echo 'Signed candidate trust and offline CLI smoke passed. No publication or fresh-machine Gatekeeper acceptance.' >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macos-signing-verification-${{ matrix.target }}
           path: verification.json
