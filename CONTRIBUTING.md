@@ -56,7 +56,10 @@ Real login/service-manager lifecycle, signing and broad integration qualify
 related changes locally before PR submission: record source SHA, environment,
 commands, affected cases, results/retries and unexecuted boundaries. Existing
 explicit release-readiness/signing workflows keep their independent release
-requirements; they are not the default substitute for PR evidence. An extra
+requirements; they are not the default substitute for PR evidence. Manually run
+the full no-publication readiness workflow on the exact reviewed candidate for
+release/ABI, packaging or native lifecycle changes; record the resulting SHA and
+outcomes. The release workflow always runs its own exact-source readiness. An extra
 component/race/E2E check needs an important failure, insufficient smaller checks,
 a reason for automatic per-PR execution and a stable isolated budget. Diagnose
 setup/build/slow cases and host CPU/memory/I/O before increasing workers.

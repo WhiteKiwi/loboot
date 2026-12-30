@@ -1,15 +1,5 @@
 name: Release readiness (no publication)
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/release-readiness.yml'
-      - '.github/workflows/release.yml'
-      - 'scripts/**'
-      - 'Cargo.*'
-      - 'rust-toolchain.toml'
-      - 'src/**'
-      - 'LICENSE*'
-      - 'CHANGELOG.md'
   workflow_dispatch:
     inputs:
       tag:
@@ -24,8 +14,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.workflow }}-readiness-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-readiness-${{ github.event_name }}-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   package:
