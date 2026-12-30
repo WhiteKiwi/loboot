@@ -15,7 +15,9 @@ Actions are revision-pinned, checkout credentials are not persisted, permissions
 
 ## No-publication packaging rehearsal
 
-[Release readiness](../.github/workflows/release-readiness.yml) runs for relevant pull-request changes, by manual dispatch, and as a reusable workflow. An optional tag is only a version-consistency check; this workflow never creates tags/releases.
+[Release readiness](../.github/workflows/release-readiness.yml) runs by explicit manual dispatch and as a reusable workflow called by the exact release gate before publication. It does not automatically repeat the four native packaging/lifecycle lanes for ordinary pull requests. The ordinary CI checks above remain unchanged.
+
+For changes to target/ABI compatibility, packaging, native lifecycle or the release workflow itself, select the relevant qualification during development/review, dispatch the no-publication workflow on the exact reviewed candidate and record its actual head SHA and results before accepting the high-risk change. A mismatched or unexecuted candidate is not a pass. The full four-target readiness still runs in the release workflow against the exact versioned release source; no earlier PR or manual result substitutes it. An optional tag is only a version-consistency check; this workflow never creates tags/releases.
 
 | Runner | Native artifact target |
 | --- | --- |
@@ -150,7 +152,7 @@ macOS archives are unsigned/unnotarized. Checksums protect integrity but are not
 
 The separate [macOS signing candidate path](MACOS-SIGNING.md) prepares a guarded
 manual workflow and credential-free command/integrity tests. It has no publication
-permission and is never called by PR readiness or this release publisher. Owner
+permission and is never called by release readiness or this release publisher. Owner
 credential/account/environment setup and verifiable authorized signing/notarization
 evidence remain prerequisites, not completed work. Standalone CLI binaries cannot
 carry stapled tickets; fresh-machine Gatekeeper acceptance is separate. Existing

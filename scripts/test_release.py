@@ -378,6 +378,13 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn('needs: [gate, readiness]', workflow)
         self.assertEqual(workflow.count('contents: write'), 1)
         readiness = (Path(__file__).resolve().parents[1] / ".github/workflows/release-readiness.yml").read_text()
+        readiness_triggers = readiness.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+        self.assertIn("  workflow_dispatch:", readiness_triggers)
+        self.assertIn("  workflow_call:", readiness_triggers)
+        self.assertNotIn("pull_request", readiness_triggers)
+        self.assertNotIn("  push:", readiness_triggers)
+        self.assertIn("uses: ./.github/workflows/release-readiness.yml", workflow)
+        self.assertIn("needs: gate\n    uses: ./.github/workflows/release-readiness.yml", workflow)
         for mutator in ('gh release create', 'cargo publish', 'git push'):
             self.assertNotIn(mutator, readiness)
 
